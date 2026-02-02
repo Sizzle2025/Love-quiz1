@@ -11,10 +11,12 @@
 body {
   margin: 0;
   font-family: 'Segoe UI', sans-serif;
-  overflow: hidden;
   background: linear-gradient(135deg, #ff758c, #ff7eb3, #fad0c4);
   background-size: 400% 400%;
   animation: gradientBG 10s ease infinite;
+
+  overflow-y: auto;   /* ✅ allow vertical scroll */
+  overflow-x: hidden; /* ❌ prevent sideways scroll */
 }
 
 @keyframes gradientBG {
@@ -23,46 +25,56 @@ body {
   100% { background-position: 0% 50%; }
 }
 
+/* Floating Hearts */
 .heart {
   position: fixed;
   bottom: -20px;
   color: rgba(255,255,255,0.8);
   font-size: 20px;
   animation: floatUp linear forwards;
+  pointer-events: none;
 }
 
 @keyframes floatUp {
   to { transform: translateY(-110vh); opacity: 0; }
 }
 
+/* Quiz Card */
 .quiz-container {
   position: relative;
   z-index: 2;
   background: #ffffffee;
   width: 92%;
   max-width: 650px;
-  margin: 60px auto;
-  padding: 30px;
+  margin: 40px auto;
+  padding: 25px;
   border-radius: 20px;
   box-shadow: 0 15px 40px rgba(0,0,0,0.25);
   text-align: center;
   backdrop-filter: blur(10px);
+
+  max-height: 90vh;     /* ✅ keeps card inside screen */
+  overflow-y: auto;     /* ✅ internal scroll if needed */
 }
 
+/* Question Image — FULL SIZE, NOT CROPPED */
 .question-image {
   width: 100%;
-  height: auto;              /* keeps original ratio */
-  max-height: 60vh;          /* prevents it from becoming too tall */
-  object-fit: contain;       /* shows full image, no cropping */
+  height: auto;
+  object-fit: contain;
   border-radius: 15px;
   margin-bottom: 15px;
   box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-  background: #fff;          /* adds clean background if image has empty space */
+  background: #fff;
 }
 
+/* Question Text */
+h2 {
+  color: #ff4081;
+  font-size: 22px;
+}
 
-h2 { color: #ff4081; }
-
+/* Options Buttons */
 .options button {
   width: 100%;
   margin: 10px 0;
@@ -78,19 +90,21 @@ h2 { color: #ff4081; }
 
 .options button:hover { transform: scale(1.05); }
 
+/* Score */
 .score {
   margin-bottom: 10px;
   font-weight: bold;
   color: #444;
 }
 
+/* Popups */
 .popup {
   position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) scale(0.8);
   background: white;
-  padding: 30px;
+  padding: 25px;
   border-radius: 18px;
   box-shadow: 0 15px 50px rgba(0,0,0,0.35);
   text-align: center;
@@ -120,25 +134,48 @@ h2 { color: #ff4081; }
   cursor: pointer;
 }
 
+/* Result Box */
 .result-box {
   text-align: left;
   max-height: 300px;
   overflow-y: auto;
   margin-top: 15px;
 }
+
+/* Answer Feedback Colors */
 .options button.correct {
-  background: #4CAF50 !important; /* Green */
+  background: #4CAF50 !important;
   transform: scale(1.05);
 }
 
 .options button.wrong {
-  background: #f44336 !important; /* Red */
+  background: #f44336 !important;
   transform: scale(1.05);
 }
 
 .options button:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+}
+
+/* 📱 MOBILE OPTIMIZATION */
+@media (max-width: 480px) {
+  .quiz-container {
+    margin: 20px auto;
+    padding: 18px;
+    border-radius: 15px;
+  }
+
+  h2 { font-size: 18px; }
+
+  .options button {
+    font-size: 14px;
+    padding: 11px;
+  }
+
+  .popup {
+    padding: 20px;
+  }
 }
 
 </style>
