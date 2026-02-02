@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Love Quiz Game 💖</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ff758c, #ff7eb3, #fad0c4);
+  background-size: 400% 400%;
+  animation: gradientBG 10s ease infinite;
+}
+
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.heart {
+  position: fixed;
+  bottom: -20px;
+  color: rgba(255,255,255,0.8);
+  font-size: 20px;
+  animation: floatUp linear forwards;
+}
+
+@keyframes floatUp {
+  to { transform: translateY(-110vh); opacity: 0; }
+}
+
+.quiz-container {
+  position: relative;
+  z-index: 2;
+  background: #ffffffee;
+  width: 92%;
+  max-width: 650px;
+  margin: 60px auto;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+
+.question-image {
+  width: 100%;
+  height: auto;              /* keeps original ratio */
+  max-height: 60vh;          /* prevents it from becoming too tall */
+  object-fit: contain;       /* shows full image, no cropping */
+  border-radius: 15px;
+  margin-bottom: 15px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  background: #fff;          /* adds clean background if image has empty space */
+}
+
+
+h2 { color: #ff4081; }
+
+.options button {
+  width: 100%;
+  margin: 10px 0;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(45deg, #ff6a88, #ff99ac);
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.options button:hover { transform: scale(1.05); }
+
+.score {
+  margin-bottom: 10px;
+  font-weight: bold;
+  color: #444;
+}
+
+.popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 15px 50px rgba(0,0,0,0.35);
+  text-align: center;
+  z-index: 20;
+  width: 90%;
+  max-width: 400px;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.3s ease;
+}
+
+.popup.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.popup h3 { color: #ff4081; }
+
+.popup button {
+  margin-top: 15px;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 8px;
+  background: #ff4081;
+  color: white;
+  cursor: pointer;
+}
+
+.result-box {
+  text-align: left;
+  max-height: 300px;
+  overflow-y: auto;
+  margin-top: 15px;
+}
+.options button.correct {
+  background: #4CAF50 !important; /* Green */
+  transform: scale(1.05);
+}
+
+.options button.wrong {
+  background: #f44336 !important; /* Red */
+  transform: scale(1.05);
+}
+
+.options button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_4f5b6a1a3b.mp3?filename=romantic-background-112199.mp3" type="audio/mp3">
+</audio>
+
+<div class="quiz-container" id="quizBox">
+  <div class="score">Score: <span id="score">0</span>/9</div>
+  <div id="imageContainer"></div>
+  <h2 id="question">Question</h2>
+  <div class="options" id="options"></div>
+</div>
+
+<div class="popup" id="yesPopup">
+  <h3>🎉 You Said YES! 🎉</h3>
+  <p>Ena maari oru paiyan kidaika nee kuduthu vechi irukanum 💖<br>
+     Congratulations! You unlocked a lifetime love offer 💍😍</p>
+  <button onclick="closePopup('yesPopup')">Close</button>
+</div>
+
+<div class="popup" id="noPopup">
+  <h3>😜 Oops!</h3>
+  <p>Venna mavalae konnuduvan una kanavula kuda ipadi ninaichina 💘😉</p>
+  <button onclick="closePopup('noPopup')">Okay Okay!</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+const quizData = [
+  { question: "Namba epo first pesunom", options: ["Dec 17 2020", "Dec 19 2022", "Dec 18 2020", "Dec 17 2021"], correct: "Dec 17 2020" },
+  { question: "Namba first meet pana date..?", options: ["Feb 16 2022", "Feb 12 2022", "Feb 23 2022", "Feb 16 2021"], correct: "Feb 12 2022" },
+  { question: "Namba first veliya pona day(ne clg cut adichitu vandhadhu 'metro travel')", options: ["Feb 16 2022", "Feb 23 2022", "Feb 12 2022", "April 22 2022"], correct: "Feb 23 2022" },
+  { question: "Nan una first kiss pana date", options: ["Sept 10 2022", "July 24 2022", "July 25 2022", "Sept 11 2022"], correct: "July 25 2022" },
+  // IMAGE QUESTION
+  { 
+    question: "Indha pic epo eduthom? 📸", 
+    image: "./pic1.jpg", 
+    options: ["May 9 2022", "May 10 2022", "June 9 2022", "June 10 2022"], 
+    correct: "May 9 2022" 
+  },
+
+  { question: "Namba commit aana date", options: ["Sept 11 2022", "Sept 10 2022", "Sept 09 2022", "Sept 11 2023"], correct: "Sept 10 2022" },
+  { question: "Namba commit aitu pona first movie", options: ["Natchathiram nagargirathu", "Viruman", "Thiruchitrambalam", "PS2"], correct: "PS2" },
+  { question: "Namba first bike ride pona day", options: ["Aug 16 2022", "Aug 17 2022", "Aug 18 2022", "Aug 15 2022"], correct: "Aug 16 2022" },
+  { question: "Nee first enga veetuku vandha day", options: ["Nov 23 2022", "Nov 24 2022", "Nov 27 2022", "Nov 25 2022"], correct: "Nov 25 2022" },
+  { question: "Will you marry me and life long kuda irupiya... 💖", options: ["Yes ❤️", "No 🙈"], correct: "Yes ❤️" }
+];
+
+let currentQuestion = 0;
+let userAnswers = [];
+let score = 0;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const scoreEl = document.getElementById("score");
+const imageContainer = document.getElementById("imageContainer");
+const music = document.getElementById("bgMusic");
+
+document.body.addEventListener("click", () => music.play(), { once: true });
+
+function loadQuestion() {
+  const q = quizData[currentQuestion];
+  questionEl.innerText = q.question;
+  optionsEl.innerHTML = "";
+  imageContainer.innerHTML = "";
+
+  if (q.image) {
+    const img = document.createElement("img");
+    img.src = q.image;
+    img.className = "question-image";
+    imageContainer.appendChild(img);
+  }
+
+  q.options.forEach(option => {
+    const btn = document.createElement("button");
+    btn.innerText = option;
+    btn.onclick = () => selectAnswer(option);
+    optionsEl.appendChild(btn);
+  });
+}
+
+function selectAnswer(answer) {
+  const buttons = document.querySelectorAll(".options button");
+  const correctAnswer = quizData[currentQuestion].correct;
+
+  // Special last question "No"
+  if (currentQuestion === quizData.length - 1 && answer === "No 🙈") {
+    showPopup('noPopup');
+    return;
+  }
+
+  userAnswers[currentQuestion] = answer;
+
+  buttons.forEach(btn => {
+    btn.disabled = true; // disable all buttons
+
+    if (btn.innerText === correctAnswer) {
+      btn.classList.add("correct");
+    }
+
+    if (btn.innerText === answer && answer !== correctAnswer) {
+      btn.classList.add("wrong");
+    }
+  });
+
+  if (answer === correctAnswer && currentQuestion < quizData.length - 1) {
+    score++;
+    scoreEl.innerText = score;
+  }
+
+  setTimeout(() => {
+    currentQuestion++;
+    if (currentQuestion < quizData.length) {
+      loadQuestion();
+    } else {
+      showResults();
+      showPopup('yesPopup');
+      confetti({ particleCount: 200, spread: 120, origin: { y: 0.6 } });
+    }
+  }, 900); // small delay so user can see colors
+}
+
+
+function showResults() {
+  const box = document.getElementById("quizBox");
+  box.innerHTML = `<h2>Your Final Score: ${score}/9 💖</h2>`;
+  const resultBox = document.createElement("div");
+  resultBox.classList.add("result-box");
+
+  quizData.forEach((q, i) => {
+    const p = document.createElement("p");
+    p.innerHTML = `<b>Q${i+1}:</b> ${q.question}<br>
+                   ✅ Correct Answer: ${q.correct}<br>
+                   📝 Your Answer: ${userAnswers[i] || "Not Answered"}<br><br>`;
+    resultBox.appendChild(p);
+  });
+
+  box.appendChild(resultBox);
+}
+
+function showPopup(id) { document.getElementById(id).classList.add("show"); }
+function closePopup(id) { document.getElementById(id).classList.remove("show"); }
+
+setInterval(() => {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerHTML = "💖";
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+  heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 7000);
+}, 500);
+
+loadQuestion();
+</script>
+
+</body>
+</html>
